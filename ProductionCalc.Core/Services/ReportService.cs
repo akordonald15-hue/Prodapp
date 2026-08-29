@@ -1,189 +1,108 @@
-﻿using OfficeOpenXml;
-using OfficeOpenXml.Style;
-using ProductionCalc.Core.Models;
+using OfficeOpenXml;
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using ProductionCalc.Core.Models;
 
 namespace ProductionCalc.Core.Services
 {
-    public class ReportService
-    {
-        private readonly string _storagePath;
+ public class ReportService
+ {
+ private readonly string _storagePath;
 
-        public ReportService()
-        {
-            var baseDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "ProductionCalc");
-            Directory.CreateDirectory(baseDir);
-            _storagePath = Path.Combine(baseDir, "reports.json");
-        }
+ public ReportService()
+ {
+ var folder = Path.Combine(
+ Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+ "ProductionCalc");
+ Directory.CreateDirectory(folder);
+ _storagePath = Path.Combine(folder, "reports.json");
+ }
 
-        // --- ✅ Get all reports
-        public List<Report> GetAllReports()
-        {
-            try { return LoadReports(); }
-            catch { return new List<Report>(); }
-        }
+ public List<Report> GetAllReports()
+ {
+ if (!File.Exists(_storagePath))
+ return new List<Report>();
 
-        // --- ✅ Save or update report
-        public void SaveReport(Report report)
-        {
-            var reports = LoadReports();
+ var json = File.ReadAllText(_storagePath);
+ if (string.IsNullOrWhiteSpace(json))
+ return new List<Report>();
 
-            if (report.Id == 0)
-            {
-                int nextId = reports.Any() ? reports.Max(r => r.Id) + 1 : 1;
-                report.Id = nextId;
-            }
+ return JsonSerializer.Deserialize<List<Report>>(json) ?? new List<Report>();
+ }
 
-            var existing = reports.FirstOrDefault(r => r.Id == report.Id);
-            if (existing != null)
-                reports.Remove(existing);
+ public void SaveReport(Report report)
+ {
+ var reports = GetAllReports();
 
-            reports.Add(report);
-            SaveReports(reports);
-        }
+ if (report == null) throw new ArgumentNullException(nameof(report));
 
-        // --- ✅ Update report
-        public bool UpdateReport(int id, string status, string supervisorComment)
-        {
-            var reports = LoadReports();
-            var target = reports.FirstOrDefault(r => r.Id == id);
-            if (target == null) return false;
+ // If Id is zero or not found, assign a new Id and add. Otherwise update existing.
+ var existing = reports.FirstOrDefault(r => r.Id == report.Id && r.Id !=0);
+ if (existing != null)
+ {
+ // update fields
+ existing.ReportTitle = report.ReportTitle;
+ existing.OperatorPath = report.OperatorPath;
+ existing.SupervisorPath = report.SupervisorPath;
+ existing.OperatorName = report.OperatorName;
+ existing.SupervisorComment = report.SupervisorComment;
+ existing.ChokeSize = report.ChokeSize;
+ existing.GasQ = report.GasQ;
+ existing.LiqBOPD = report.LiqBOPD;
+ existing.Remarks = report.Remarks;
+ existing.Status = report.Status;
+ existing.DateSubmitted = report.DateSubmitted;
+ }
+ else
+ {
+ int nextId = reports.Any() ? reports.Max(r => r.Id) +1 :1;
+ report.Id = nextId;
+ reports.Add(report);
+ }
 
-            target.Status = status;
-            target.SupervisorComment = supervisorComment;
-            target.SupervisorPath = Environment.UserName;
-            SaveReports(reports);
-            return true;
-        }
+ var json = JsonSerializer.Serialize(reports, new JsonSerializerOptions { WriteIndented = true });
+ File.WriteAllText(_storagePath, json);
+ }
 
-        // --- ✅ Load all reports
-        public List<Report> LoadReports()
-        {
-            try
-            {
-                if (!File.Exists(_storagePath))
-                    return new List<Report>();
+ public void ExportAllReportsToExcel()
+ {
+ var reports = GetAllReports();
+ if (reports == null || reports.Count ==0)
+ throw new Exception("No reports available to export.");
 
-                var json = File.ReadAllText(_storagePath);
-                if (string.IsNullOrWhiteSpace(json))
-                    return new List<Report>();
+ string filePath = Path.Combine(
+ Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
+ $"AllReports_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+ );
 
-                var opts = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-                return JsonSerializer.Deserialize<List<Report>>(json, opts) ?? new List<Report>();
-            }
-            catch
-            {
-                return new List<Report>();
-            }
-        }
+ using (var package = new ExcelPackage())
+ {
+ var ws = package.Workbook.Worksheets.Add("Reports");
 
-        // --- ✅ Save reports internally
-        private void SaveReports(List<Report> reports)
-        {
-            try
-            {
-                var opts = new JsonSerializerOptions { WriteIndented = true };
-                var json = JsonSerializer.Serialize(reports.OrderByDescending(r => r.DateSubmitted).ToList(), opts);
-                File.WriteAllText(_storagePath, json);
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error saving reports: {ex.Message}");
-            }
-        }
+ // Header
+ ws.Cells[1,1].Value = "ID";
+ ws.Cells[1,2].Value = "Report Title";
+ ws.Cells[1,3].Value = "Date Submitted";
+ ws.Cells[1,4].Value = "Operator";
+ ws.Cells[1,5].Value = "Summary";
 
-        // --- ✅ Delete report
-        public bool DeleteReport(int id)
-        {
-            var reports = LoadReports();
-            var existing = reports.FirstOrDefault(r => r.Id == id);
-            if (existing == null) return false;
+ int row =2;
+ foreach (var r in reports)
+ {
+ ws.Cells[row,1].Value = r.Id;
+ ws.Cells[row,2].Value = r.ReportTitle;
+ ws.Cells[row,3].Value = r.DateSubmitted.ToString("yyyy-MM-dd");
+ ws.Cells[row,4].Value = r.OperatorName;
+ ws.Cells[row,5].Value = r.Summary;
+ row++;
+ }
 
-            reports.Remove(existing);
-            SaveReports(reports);
-            return true;
-        }
-
-        // --- ✅ Search reports
-        public List<Report> SearchReports(string keyword)
-        {
-            var reports = LoadReports();
-            if (string.IsNullOrWhiteSpace(keyword))
-                return reports;
-
-            keyword = keyword.ToLower();
-            return reports.Where(r =>
-                r.OperatorName.ToLower().Contains(keyword) ||
-                r.Status.ToLower().Contains(keyword) ||
-                r.ReportTitle.ToLower().Contains(keyword)
-            ).ToList();
-        }
-
-        // --- ✅ Export all reports to Excel
-        public bool ExportAllReportsToExcel(string? exportPath = null)
-        {
-            try
-            {
-                var reports = LoadReports();
-                if (reports == null || !reports.Any())
-                    return false;
-
-                
-
-                if (string.IsNullOrWhiteSpace(exportPath))
-                {
-                    exportPath = Path.Combine(
-                        Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
-                        "AllReports.xlsx");
-                }
-
-                using (var package = new ExcelPackage())
-                {
-                    var ws = package.Workbook.Worksheets.Add("Reports");
-
-                    // --- Header
-                    ws.Cells[1, 1].Value = "ID";
-                    ws.Cells[1, 2].Value = "Operator";
-                    ws.Cells[1, 3].Value = "Title";
-                    ws.Cells[1, 4].Value = "Status";
-                    ws.Cells[1, 5].Value = "Date Submitted";
-                    ws.Cells[1, 6].Value = "Supervisor Comment";
-
-                    using (var range = ws.Cells[1, 1, 1, 6])
-                    {
-                        range.Style.Font.Bold = true;
-                        range.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                        range.Style.Fill.BackgroundColor.SetColor(Color.LightGray);
-                    }
-
-                    int row = 2;
-                    foreach (var report in reports)
-                    {
-                        ws.Cells[row, 1].Value = report.Id;
-                        ws.Cells[row, 2].Value = report.OperatorName;
-                        ws.Cells[row, 3].Value = report.ReportTitle;
-                        ws.Cells[row, 4].Value = report.Status;
-                        ws.Cells[row, 5].Value = report.DateSubmitted.ToString("g");
-                        ws.Cells[row, 6].Value = report.SupervisorComment;
-                        row++;
-                    }
-
-                    ws.Cells[ws.Dimension.Address].AutoFitColumns();
-                    package.SaveAs(new FileInfo(exportPath));
-                }
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Export error: {ex.Message}");
-                return false;
-            }
-        }
-    }
+ ws.Cells.AutoFitColumns();
+ package.SaveAs(new FileInfo(filePath));
+ }
+ }
+ }
 }

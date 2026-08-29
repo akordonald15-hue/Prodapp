@@ -1,0 +1,106 @@
+{
+  "projectName": "CPF Production Forecasting",
+  "modelVersion": "1.0.0",
+  "generationTimestampUtc": "2026-07-24T20:56:37.3718645Z",
+  "target": "Label (NextDayGrossOilProductionBopd)",
+  "horizon": "one calendar day",
+  "entity": "CPF field",
+  "granularity": "daily",
+  "featureList": [
+    "GrossOilProductionBopd",
+    "GrossOilProductionLag1",
+    "GrossOilProductionLag7",
+    "GrossOilProductionLag30",
+    "RollingMean7",
+    "RollingMean30",
+    "DayOfYear"
+  ],
+  "algorithm": "SDCA",
+  "hyperparameters": {
+    "Iterations": 100,
+    "L2": 0.001
+  },
+  "trainDateRange": "2023-08-31 to 2025-08-17",
+  "validationDateRange": "2025-08-18 to 2025-11-24",
+  "testDateRange": "2025-11-25 to 2026-05-31",
+  "validationMetrics": {
+    "mae": 191.28287929958768,
+    "rmse": 435.6733504372574,
+    "rSquared": 0.057282908208047045,
+    "wape": 21.038782915603267,
+    "directionalAccuracy": 55.55555555555556,
+    "bias": 16.783704630533855,
+    "meanActual": 909.1917728000217,
+    "meanPredicted": 925.9754774305555,
+    "medianAbsoluteError": 72.55511474609375,
+    "maximumAbsoluteError": 3307.4522399902344,
+    "rowCount": 90,
+    "negativePredictionCount": 0
+  },
+  "finalTestMetrics": {
+    "mae": 232.1925654044518,
+    "rmse": 416.4030854474655,
+    "rSquared": 0.7072790277048369,
+    "wape": 38.13569087361888,
+    "directionalAccuracy": 37.362637362637365,
+    "bias": 35.16268433581342,
+    "meanActual": 608.8589353561401,
+    "meanPredicted": 644.0216196919536,
+    "medianAbsoluteError": 143.09861755371094,
+    "maximumAbsoluteError": 1901.7216796875,
+    "rowCount": 91,
+    "negativePredictionCount": 0
+  },
+  "baselineMetrics": {
+    "Persistence": {
+      "mae": 140.58716101174826,
+      "rmse": 417.4534586016817,
+      "rSquared": 0.7058003929290481,
+      "wape": 23.090267786157646,
+      "directionalAccuracy": 26.373626373626372,
+      "bias": -5.122669932606456,
+      "meanActual": 608.8589353561401,
+      "meanPredicted": 603.7362654235337,
+      "medianAbsoluteError": 15.075164794921875,
+      "maximumAbsoluteError": 2158.259033203125,
+      "rowCount": 91,
+      "negativePredictionCount": 0
+    },
+    "RollingMean7": {
+      "mae": 255.55804577764573,
+      "rmse": 515.2887410903504,
+      "rSquared": 0.5517428062137069,
+      "wape": 41.97327600505327,
+      "directionalAccuracy": 51.64835164835165,
+      "bias": -98.93755101371598,
+      "meanActual": 608.8589353561401,
+      "meanPredicted": 509.9213843424242,
+      "medianAbsoluteError": 72.54739379882812,
+      "maximumAbsoluteError": 2204.590087890625,
+      "rowCount": 91,
+      "negativePredictionCount": 0
+    },
+    "RollingMean30": {
+      "mae": 972.3540441387303,
+      "rmse": 2192.2112954217455,
+      "rSquared": -7.1131738754375355,
+      "wape": 159.7010360017187,
+      "directionalAccuracy": 60.43956043956044,
+      "bias": 753.1324301813985,
+      "meanActual": 608.8589353561401,
+      "meanPredicted": 1361.9913655375387,
+      "medianAbsoluteError": 290.297119140625,
+      "maximumAbsoluteError": 8423.8203125,
+      "rowCount": 91,
+      "negativePredictionCount": 0
+    }
+  },
+  "sourceDataHash": "113E06DF256CA0ADADC426ED1F6F8C0148A7B789F51BF19357B3636A043E6362",
+  "preprocessingVerdict": "READY_AFTER_DOMAIN_REVIEW",
+  "knownLimitations": [
+    "Gross rather than corrected oil target.",
+    "Small dataset.",
+    "Meter reset artifacts excluded by documented rule.",
+    "Shutdown/restart performance requires domain review."
+  ]
+}

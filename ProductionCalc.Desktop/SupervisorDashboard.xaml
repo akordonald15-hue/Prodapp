@@ -1,10 +1,10 @@
 ﻿<Window x:Class="ProductionCalc.Desktop.SupervisorDashboard"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Supervisor Dashboard"
+        Title="Production Intelligence - Supervisor Dashboard"
         Width="1100" Height="740"
         WindowStartupLocation="CenterScreen"
-        Background="#F5F7FA"
+        Background="{StaticResource PrimaryBackgroundBrush}"
         FontFamily="Segoe UI"
         FontSize="13">
 
@@ -15,26 +15,28 @@
         </Grid.RowDefinitions>
 
         <!-- Header -->
-        <Border Background="#1A73E8" CornerRadius="10" Padding="12 10" Margin="0 0 0 12">
+        <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="12,10,12,10" Margin="0,0,0,12">
             <DockPanel>
-                <TextBlock Text="Supervisor Dashboard"
-                           FontSize="22"
-                           FontWeight="Bold"
-                           Foreground="White"
-                           DockPanel.Dock="Left"/>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Image Source="pack://siteoforigin:,,,/assets/logo.png" Width="36" Height="36" Margin="0,0,8,0" />
+                    <StackPanel>
+                        <TextBlock Text="Production Intelligence" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ForegroundBrush}" />
+                        <TextBlock Text="Supervisor Dashboard" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                    </StackPanel>
+                </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                     <TextBlock x:Name="txtSupervisorDisplay"
-                               Foreground="White"
+                               Foreground="{StaticResource MutedTextBrush}"
                                FontWeight="SemiBold"
-                               Margin="0 0 12 0"
+                               Margin="0,0,120,0"
                                VerticalAlignment="Center"/>
                     <Button Content="Logout"
                             Click="Logout_Click"
-                            Padding="10 5"
+                            Padding="10,5"
                             Background="White"
-                            Foreground="#1A73E8"
-                            BorderBrush="#1A73E8"
+                            Foreground="{StaticResource SurfaceBrush}"
+                            BorderBrush="{StaticResource SurfaceBrush}"
                             BorderThickness="1"
                             FontWeight="SemiBold"
                             Cursor="Hand"/>
@@ -112,6 +114,99 @@
                     </ScrollViewer>
 
                     <Separator Margin="0 10"/>
+                    <!-- AI Production Forecast -->
+                    <Border Background="#F5F8FF"
+        BorderBrush="#D7E3FC"
+        BorderThickness="1"
+        CornerRadius="8"
+        Padding="12"
+        Margin="0 0 0 12">
+
+                        <StackPanel>
+
+                            <DockPanel Margin="0 0 0 8">
+                                <TextBlock Text="AI Production Forecast"
+                       FontSize="14"
+                       FontWeight="SemiBold"
+                       Foreground="#1A73E8"
+                       DockPanel.Dock="Left"/>
+
+                                <TextBlock Text="ML.NET"
+                       FontSize="11"
+                       Foreground="#777"
+                       DockPanel.Dock="Right"/>
+                            </DockPanel>
+
+                            <TextBlock x:Name="txtAiStatus"
+                   Text="No forecast generated."
+                   Foreground="#555"
+                   TextWrapping="Wrap"
+                   Margin="0 0 0 8"/>
+
+                            <Grid Margin="0 4 0 8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Current Production"
+                           FontSize="11"
+                           Foreground="#777"/>
+
+                                    <TextBlock x:Name="txtCurrentProduction"
+                           Text="-- BOPD"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="#333"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Next-Day Forecast"
+                           FontSize="11"
+                           Foreground="#777"/>
+
+                                    <TextBlock x:Name="txtForecastProduction"
+                           Text="-- BOPD"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="#1A73E8"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock x:Name="txtAiTrend"
+                   Text="Trend: --"
+                   Foreground="#444"
+                   Margin="0 2"/>
+
+                            <TextBlock x:Name="txtAiChange"
+                   Text="Expected Change: --"
+                   Foreground="#444"
+                   Margin="0 2"/>
+
+                            <TextBlock x:Name="txtAiModelInfo"
+                   Text="Model: --"
+                   FontSize="10"
+                   Foreground="#777"
+                   Margin="0 4 0 8"/>
+
+                            <Button Content="Generate AI Forecast"
+                Click="GenerateAiForecast_Click"
+                Padding="10 6"
+                HorizontalAlignment="Left"
+                Background="#1A73E8"
+                Foreground="White"
+                BorderThickness="0"
+                FontWeight="SemiBold"
+                Cursor="Hand"/>
+
+                            <TextBlock Text="Experimental decision-support forecast. Final engineering judgement remains with the supervisor."
+                   FontSize="10"
+                   Foreground="#777"
+                   TextWrapping="Wrap"
+                   Margin="0 8 0 0"/>
+                        </StackPanel>
+                    </Border>
 
                     <TextBlock Text="Supervisor Comment"
                                FontWeight="SemiBold"

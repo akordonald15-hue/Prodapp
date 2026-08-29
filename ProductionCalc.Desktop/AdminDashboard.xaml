@@ -1,10 +1,10 @@
 ﻿<Window x:Class="ProductionCalc.Desktop.AdminDashboard"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Admin Dashboard"
+        Title="Production Intelligence - Admin Dashboard"
         Width="1100" Height="760"
         WindowStartupLocation="CenterScreen"
-        Background="#F5F7FA"
+        Background="{StaticResource PrimaryBackgroundBrush}"
         FontFamily="Segoe UI"
         FontSize="13">
 
@@ -16,26 +16,28 @@
         </Grid.RowDefinitions>
 
         <!-- HEADER -->
-        <Border Background="#1A73E8" CornerRadius="10" Padding="12 10" Margin="0 0 0 12">
+        <Border Background="{StaticResource SurfaceBrush}" CornerRadius="10" Padding="12,10,12,10" Margin="0,0,0,12">
             <DockPanel>
-                <TextBlock Text="Admin Dashboard"
-                           FontSize="22"
-                           FontWeight="Bold"
-                           Foreground="White"
-                           DockPanel.Dock="Left"/>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Image Source="pack://siteoforigin:,,,/assets/logo.png" Width="36" Height="36" Margin="0,0,8,0" />
+                    <StackPanel>
+                        <TextBlock Text="Production Intelligence" FontSize="18" FontWeight="Bold" Foreground="{StaticResource ForegroundBrush}" />
+                        <TextBlock Text="Admin Dashboard" Foreground="{StaticResource MutedTextBrush}" FontSize="12" />
+                    </StackPanel>
+                </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                     <TextBlock x:Name="txtUserDisplay"
-                               Foreground="White"
+                               Foreground="{StaticResource MutedTextBrush}"
                                FontWeight="SemiBold"
-                               Margin="0 0 12 0"
+                               Margin="0,0,12,0"
                                VerticalAlignment="Center"/>
                     <Button Content="Logout"
                             Click="Logout_Click"
-                            Padding="10 5"
+                            Padding="10,5"
                             Background="White"
-                            Foreground="#1A73E8"
-                            BorderBrush="#1A73E8"
+                            Foreground="{StaticResource SurfaceBrush}"
+                            BorderBrush="{StaticResource SurfaceBrush}"
                             BorderThickness="1"
                             FontWeight="SemiBold"
                             Cursor="Hand"/>
@@ -45,7 +47,7 @@
 
         <!-- MAIN CONTENT -->
         <Border Grid.Row="1" 
-                Background="White" 
+                Background="{StaticResource SurfaceBrush}" 
                 CornerRadius="10"
                 Padding="14"
                 BorderBrush="#D0D7DE"
@@ -210,10 +212,8 @@
 
         <!-- FOOTER -->
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0 12 0 0">
-            <TextBlock VerticalAlignment="Center"
-                       Foreground="#666"
-                       Margin="0 0 12 0">
-                Prepared by PREYE
+            <TextBlock VerticalAlignment="Center" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,12,0">
+                Production Intelligence • v1.0
             </TextBlock>
         </StackPanel>
     </Grid>

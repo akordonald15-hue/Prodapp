@@ -50,7 +50,10 @@ namespace ProductionCalc.Desktop
         private string? _lastExportedPath;
 
 
-        private ObservableCollection<ReportEntry> _savedEntries = new ObservableCollection<ReportEntry>();
+
+        private readonly ObservableCollection<ProductionReading> _savedEntries = new();
+
+        private readonly ProductionReadingService _readingService = new();
 
         private class ReportEntry
         {
@@ -91,11 +94,31 @@ namespace ProductionCalc.Desktop
             public string LiqMeterDifference { get; set; } = "";
         }
 
+        private void LoadSavedReadings()
+        {
+            try
+            {
+                var readings = _readingService.GetAllReadings();
+
+                _savedEntries.Clear();
+
+                foreach (var reading in readings)
+                {
+                    _savedEntries.Add(reading);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowNotification($"Failed to load saved readings: {ex.Message}", true);
+            }
+        }
+
         public MainWindow()
         {
             InitializeComponent();
 
             SavedEntriesGrid.ItemsSource = _savedEntries;
+            LoadSavedReadings();
 
             if (!SessionManager.IsLoggedIn || SessionManager.CurrentUser == null)
             {
@@ -476,7 +499,7 @@ namespace ProductionCalc.Desktop
         {
             try
             {
-                var entry = new ReportEntry
+                var entry = new ProductionReading
                 {
                     Timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                     ChokeSize = _selectedChoke ?? "",
@@ -516,6 +539,7 @@ namespace ProductionCalc.Desktop
                 };
 
                 _savedEntries.Add(entry);
+                _readingService.SaveReading(entry);
 
                 MessageBox.Show($"Hourly reading saved ({entry.Timestamp}).\nSaved rows: {_savedEntries.Count}",
                     "Saved", MessageBoxButton.OK, MessageBoxImage.Information);
@@ -558,12 +582,12 @@ namespace ProductionCalc.Desktop
                 }
                 catch { remarks = ""; }
 
-                List<ReportEntry> toExport;
+                List<ProductionReading> toExport;
                 if (_savedEntries.Any())
                     toExport = _savedEntries.ToList();
                 else
                 {
-                    var snapshot = new ReportEntry
+                    var snapshot = new ProductionReading
                     {
                         Timestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
                         ChokeSize = _selectedChoke ?? "",
@@ -602,7 +626,7 @@ namespace ProductionCalc.Desktop
                         LiqMeterDifference = _lastLiquidResult != null ? _lastLiquidResult.MeterDifference.ToString("F2") : ""
                     };
 
-                    toExport = new List<ReportEntry> { snapshot };
+                    toExport = new List<ProductionReading> { snapshot };
                 }
 
                 using (var package = new ExcelPackage())

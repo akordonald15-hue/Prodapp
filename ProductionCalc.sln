@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductionCalc.Core", "Prod
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductionCalc.Desk", "ProductionCalc.Desktop\ProductionCalc.Desk.csproj", "{CE15040A-35A5-5086-DD60-E37F2F476620}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProductionCalc.ML", "ProductionCalc.ML\ProductionCalc.ML.csproj", "{9F328C0C-5CD0-4419-BEAB-6A17F6B4674B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -20,8 +22,15 @@ Global
 		{CE15040A-35A5-5086-DD60-E37F2F476620}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CE15040A-35A5-5086-DD60-E37F2F476620}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CE15040A-35A5-5086-DD60-E37F2F476620}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9F328C0C-5CD0-4419-BEAB-6A17F6B4674B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F328C0C-5CD0-4419-BEAB-6A17F6B4674B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F328C0C-5CD0-4419-BEAB-6A17F6B4674B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F328C0C-5CD0-4419-BEAB-6A17F6B4674B}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {572A19DF-9FBD-4540-A7F6-2E5709712F41}
 	EndGlobalSection
 EndGlobal

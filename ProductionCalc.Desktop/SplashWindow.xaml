@@ -1,0 +1,31 @@
+<Window x:Class="ProductionCalc.Desktop.SplashWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Production Intelligence"
+ Height="360" Width="640"
+ WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+ WindowStartupLocation="CenterScreen" ShowInTaskbar="False">
+ <Grid Background="{StaticResource PrimaryBackgroundBrush}">
+ <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" >
+ <!-- Product logo image -->
+ <Image Source="pack://siteoforigin:,,,/assets/logo.png" Width="140" Height="140" Stretch="Uniform" Margin="0,0,0,8" />
+
+ <TextBlock Text="Production Intelligence" TextAlignment="Center" Foreground="{StaticResource ForegroundBrush}" FontWeight="Bold" FontSize="20"/>
+ <TextBlock Text="AI-Assisted Production Monitoring &amp; Reporting System" Foreground="{StaticResource MutedTextBrush}" FontSize="12" Margin="0,6,0,12" TextAlignment="Center" />
+
+ <Rectangle Height="2" Width="300" Fill="{StaticResource AccentCyanBrush}" Opacity="0.15" Margin="0,8" />
+
+ <TextBlock x:Name="StatusText" Text="Initializing production environment..." Foreground="{StaticResource MutedTextBrush}" FontSize="12" HorizontalAlignment="Center" Margin="0,12,0,0" />
+ </StackPanel>
+
+ <Grid.Triggers>
+ <EventTrigger RoutedEvent="Loaded">
+ <BeginStoryboard>
+ <Storyboard>
+ <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.6" />
+ </Storyboard>
+ </BeginStoryboard>
+ </EventTrigger>
+ </Grid.Triggers>
+ </Grid>
+</Window>
